@@ -1,0 +1,10 @@
+services:
+  nurshifts:
+    image: php:8.3-apache
+    container_name: nurshifts
+    ports:
+      - "8888:80"
+    volumes:
+      - ./html:/var/www/html
+      - ./data:/var/www/data   # fuera de la carpeta pública
+    restart: unless-stopped
