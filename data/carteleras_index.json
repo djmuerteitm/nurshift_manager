@@ -1,0 +1,27 @@
+{
+    "version": "3.0RC1",
+    "activeSlot": 1,
+    "slots": [
+        {
+            "id": 1,
+            "file": "cartelera_1.json",
+            "name": "Cartelera 1",
+            "color": "#ffeb0a",
+            "updatedAt": "2026-12-14T23:02:52+00:00"
+        },
+        {
+            "id": 2,
+            "file": "cartelera_2.json",
+            "name": "Cartelera 2",
+            "color": "#ecfdf5",
+            "updatedAt": "2026-12-13T22:24:35+00:00"
+        },
+        {
+            "id": 3,
+            "file": "cartelera_3.json",
+            "name": "Cartelera 3",
+            "color": "#fff7ed",
+            "updatedAt": "2026-12-13T22:24:37+00:00"
+        }
+    ]
+}
