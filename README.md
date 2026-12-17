@@ -40,8 +40,11 @@ First shift of the nurse 01 on the file will start aligned (ENTIRE 1st WEEK of y
 A new 24w cycle restarts at the next day of the last day of previous cycle, and again... up to 31/12/27
 
    [ 1/1/27 ------------------------------------------------------------------ 31/12/27]
+   
    | WEEK 1____________________________________________________________________WEEK 52 |
+   
    | 1st cycle 24w         |     | 2nd cycle 24w         |     | 3rd cycle remainimg 4w]
+   
    [ 1st shf  ... last shf ] --> [ 1st shf  ... last shf ] --> [ 1st shf  ... last shf ]
 
 Alignment explanation:
