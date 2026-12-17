@@ -667,6 +667,16 @@
       color: #991b1b;
       border-color: #fca5a5;
     }
+    .vf-pill-locked {
+      background: #e2e8f0;
+      color: #334155;
+      border-color: #94a3b8;
+    }
+    .vf-options-scroll {
+      max-height: 560px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
     .vf-option-card {
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -894,6 +904,7 @@
     body.dark-theme .vf-pill-desired { background: #78350f; color: #fde68a; border-color: #d97706; }
     body.dark-theme .vf-pill-gained { background: #064e3b; color: #a7f3d0; border-color: #059669; }
     body.dark-theme .vf-pill-ceded { background: #7f1d1d; color: #fecaca; border-color: #dc2626; }
+    body.dark-theme .vf-pill-locked { background: #1e293b; color: #cbd5e1; border-color: #475569; }
     body.dark-theme .vf-conflict-box { background: #451a03; color: #fde68a; border-color: #d97706; }
 
     .board-name-input { min-width: 165px; font-weight: 600; }
@@ -1142,12 +1153,12 @@
         <div>
           <h2 style="font-size:1.08rem;">🏖️ Comparador de Vacaciones (2027)</h2>
           <p style="font-size:0.8rem; color:var(--muted);">
-            24 quincenas naturales completas (1.ª: días 1–15 · 2.ª: día 16–fin de mes). Cada enfermera tiene sus quincenas asignadas y<strong> dos opciones deseadas </strong>.
+            24 quincenas naturales completas (1.ª: días 1–15 · 2.ª: día 16–fin de mes). Cada enfermera tiene sus quincenas asignadas y<strong> dos opciones deseadas </strong>. Solo entran en los cambios las enfermeras con <strong>algún deseo pendiente</strong>.
           </p>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
           <button type="button" id="btnVfLoadExample" class="primary">✨ Cargar ejemplo 4 enf.</button>
-          <button type="button" id="btnVfApplyToVacMarks" class="success" title="Escribe marcas VAC en el calendario de la cartelera según la vista activa">✅ Aplicar quincenas a VAC</button>
+          <button type="button" id="btnVfApplyToVacMarks" class="success" title="Escribe marcas VAC en el calendario según la vista activa (máx. 31 días VAC/año, aviso a los 30, sin solapar LD)">✅ Aplicar quincenas a VAC</button>
           <button type="button" id="btnVfClearList" class="danger" title="Vaciar enfermeras del comparador de vacaciones">🗑️ Vaciar listado</button>
         </div>
       </div>
@@ -1214,7 +1225,8 @@
             </div>
             <div style="font-size:0.76rem; color:var(--muted); background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
               <div>• Marca hasta <strong>2 quincenas</strong> por enfermera. Si marcas 1.ª y 2.ª del mismo mes, se muestra como <strong>mes completo</strong> (ej. <em>Junio</em>).</div>
-              <div style="margin-top:3px;">• Se calculan <strong>intercambios 1 a 1</strong> y <strong>cadenas cíclicas</strong> para satisfacer deseos sin perder quincenas ya obtenidas.</div>
+              <div style="margin-top:3px;">• Solo entran en los cambios las enfermeras con <strong>algún deseo pendiente</strong>; quien ya disfruta de sus quincenas o no marcó preferencias no se ve afectada.</div>
+              <div style="margin-top:3px;">• Se calculan <strong>intercambios 1 ↔ 1</strong> y <strong>redistribuciones 1 ↔ 2</strong> (sin cadenas cíclicas): cada enfermera cede tantas quincenas como recibe y nadie pierde lo conseguido.</div>
             </div>
           </div>
 
@@ -1251,13 +1263,13 @@
       <div class="card" style="margin-bottom:0;">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
           <div>
-            <strong style="font-size:0.95rem;">🔁 Opciones de cambios propuestas</strong>
-            <div style="font-size:0.76rem; color:var(--muted);">Intercambios directos 1 a 1 y cadenas cíclicas</div>
+            <strong style="font-size:0.95rem;">🔁 Combinaciones posibles</strong>
+            <div style="font-size:0.76rem; color:var(--muted);">Intercambios 1 ↔ 1 y redistribuciones 1 ↔ 2 · todas las combinaciones viables</div>
           </div>
           <div style="display:flex; gap:4px; flex-wrap:wrap;">
             <button type="button" class="mode-pill active" data-vf-opt-filter="all">Todas</button>
-            <button type="button" class="mode-pill" data-vf-opt-filter="direct">1 a 1</button>
-            <button type="button" class="mode-pill" data-vf-opt-filter="chain">Cadenas</button>
+            <button type="button" class="mode-pill" data-vf-opt-filter="pair">1 ↔ 1</button>
+            <button type="button" class="mode-pill" data-vf-opt-filter="hub">1 ↔ 2</button>
           </div>
         </div>
         <div id="vf-options-panel"></div>
@@ -1292,6 +1304,7 @@
         <span class="vf-pill vf-pill-desired">Deseada solicitada</span>
         <span class="vf-pill vf-pill-gained">★ Obtenida por cambio</span>
         <span class="vf-pill vf-pill-ceded">Cedida en cambio</span>
+        <span class="vf-pill vf-pill-locked">🔒 Consolidada (no se vuelve a ofrecer)</span>
       </div>
 
       <div id="vf-calendar-view"></div>
@@ -1321,7 +1334,7 @@
       </div>
       <div class="help-step">
         <div class="help-step-title"><span class="help-step-num">3</span>Comparador de Vacaciones</div>
-        <div class="help-step-desc">Compara quincenas completas (1.ª y 2.ª), detecta conflictos por quincena deseada, calcula cambios 1 a 1 o cadenas y visualiza el resultado.</div>
+        <div class="help-step-desc">Compara quincenas completas (1.ª y 2.ª), detecta conflictos por quincena deseada, calcula intercambios 1 ↔ 1 y redistribuciones 1 ↔ 2 entre las enfermeras participantes y visualiza el resultado.</div>
       </div>
       <div class="help-step">
         <div class="help-step-title"><span class="help-step-num">4</span>Semana Fantástica (★)</div>
@@ -2989,7 +3002,7 @@ let vfEditingWorkerId = null;
 let vfActiveOptionId = null;
 let vfCalendarMode = "original"; // "original" | "selected"
 let vfSideBySide = false;
-let vfOptionFilter = "all"; // "all" | "direct" | "chain"
+let vfOptionFilter = "all"; // "all" | "pair" | "hub"
 
 function formatFortnightSelectionDisplay(fortnightIds) {
   const valid = Array.from(new Set((fortnightIds || []).filter(id => FORTNIGHT_MAP.has(String(id)))));
@@ -3012,21 +3025,24 @@ function formatFortnightSelectionDisplay(fortnightIds) {
       labels.push({
         label: MONTHS[m],
         fullTitle: `${MONTHS[m]} completo (1.ª y 2.ª quincena)`,
-        isFullMonth: true
+        isFullMonth: true,
+        fortnightIds: [`2027-${mm}-q1`, `2027-${mm}-q2`]
       });
     } else if (halves.has(1)) {
       const fn1 = FORTNIGHT_MAP.get(`2027-${mm}-q1`);
       labels.push({
         label: `1.ª Q ${MONTHS[m].slice(0, 3)}`,
         fullTitle: fn1 ? fn1.label : `1.ª quincena de ${MONTHS[m]}`,
-        isFullMonth: false
+        isFullMonth: false,
+        fortnightIds: [`2027-${mm}-q1`]
       });
     } else if (halves.has(2)) {
       const fn2 = FORTNIGHT_MAP.get(`2027-${mm}-q2`);
       labels.push({
         label: `2.ª Q ${MONTHS[m].slice(0, 3)}`,
         fullTitle: fn2 ? fn2.label : `2.ª quincena de ${MONTHS[m]}`,
-        isFullMonth: false
+        isFullMonth: false,
+        fortnightIds: [`2027-${mm}-q2`]
       });
     }
   });
@@ -3065,10 +3081,14 @@ function normalizeVacationFortnights(raw) {
     const color = (typeof item.color === "string" && /^#[0-9a-fA-F]{6}$/.test(item.color))
       ? item.color
       : VF_COLORS[idx % VF_COLORS.length];
+    const locked = Array.isArray(item.lockedFortnights)
+      ? Array.from(new Set(item.lockedFortnights.map(String).filter(fid => assigned.includes(fid))))
+      : [];
     out.push({
       workerId: wid,
       color,
       assignedFortnights: assigned,
+      lockedFortnights: locked,
       desiredFortnights: desiredList,
       desiredFortnight: desiredList[0] || ""
     });
@@ -3262,154 +3282,244 @@ function entryByWidLookup(workerId) {
   return vacationFortnights.find(e => Number(e.workerId) === Number(workerId)) || null;
 }
 
-function computeVfSwapOptions(entries = vacationFortnights) {
-  const options = [];
-  if (entries.length < 2) return options;
+/* --- Reglas del comparador (2027) ---------------------------------------
+   1. Unidad: quincena natural completa; se cede tanto como se recibe.
+   2. Solo participan enfermeras con al menos una quincena deseada pendiente.
+   3. Sin cadenas cíclicas: una enfermera cede a una o dos compañeras y
+      recibe de ellas (intercambio bidireccional equilibrado).
+   4. Nadie pierde: al menos un deseo conseguido y ninguna quincena deseada
+      perdida respecto a la asignación anterior.
+   5. Quincenas consolidadas (🔒) no se vuelven a ofrecer.
+   6. VAC ≤ 31 días/año (aviso a los 30) y sin solape con LD: ninguna
+      combinación puede dejar a una participante por encima de 31 días.
+   7. Se muestran todas las combinaciones viables encontradas.
+   ---------------------------------------------------------------------- */
 
-  const baseMap = buildVfBaseAssignmentMap(entries);
+const VAC_ANNUAL_LIMIT = 31;
+const VAC_ANNUAL_WARN = 30;
+const VF_MAX_PARTNERS = 2;
+const VF_MAX_FORTNIGHTS_PER_MOVE = 2;
+
+function getVfLockedList(entry) {
+  return Array.isArray(entry && entry.lockedFortnights) ? entry.lockedFortnights : [];
+}
+
+function isVfParticipant(entry) {
+  if (!entry) return false;
+  return getEntryDesiredList(entry).some(fid => !entry.assignedFortnights.includes(fid));
+}
+
+function getVfParticipants(entries = vacationFortnights) {
+  return entries.filter(isVfParticipant);
+}
+
+function getVfOfferableFortnights(entry) {
+  const desired = new Set(getEntryDesiredList(entry));
+  const locked = new Set(getVfLockedList(entry));
+  return entry.assignedFortnights.filter(fid => !desired.has(fid) && !locked.has(fid));
+}
+
+function buildVfFortnightSubsets(fortnights) {
+  const list = [...fortnights].sort();
+  const out = [];
+  const walk = (start, acc) => {
+    if (acc.length) out.push([...acc]);
+    if (acc.length >= VF_MAX_FORTNIGHTS_PER_MOVE) return;
+    for (let i = start; i < list.length; i++) {
+      acc.push(list[i]);
+      walk(i + 1, acc);
+      acc.pop();
+    }
+  };
+  walk(0, []);
+  return out;
+}
+
+function vfTransfersSignature(transfers) {
+  return transfers.map(t => `${t.fromWorkerId}>${t.toWorkerId}:${t.fortnightId}`).sort().join("|");
+}
+
+function evaluateVfTransfers(transfers, entries, baseMap, kind) {
+  if (!Array.isArray(transfers) || transfers.length < 2) return null;
+
   const entryByWid = new Map(entries.map(e => [e.workerId, e]));
-  const seenSig = new Set();
+  const give = new Map();
+  const recv = new Map();
+  const partners = new Map();
+  const usedFortnights = new Set();
 
-  function evaluate(transfers, kind) {
-    if (!Array.isArray(transfers) || transfers.length < 2) return null;
-    const giveCount = new Map();
-    const recvCount = new Map();
+  const addPartner = (wid, other) => {
+    if (!partners.has(wid)) partners.set(wid, new Set());
+    partners.get(wid).add(other);
+  };
 
-    for (const tr of transfers) {
-      if (tr.fromWorkerId === tr.toWorkerId) return null;
-      const fromE = entryByWid.get(tr.fromWorkerId);
-      const toE = entryByWid.get(tr.toWorkerId);
-      if (!fromE || !toE) return null;
-      if (!fromE.assignedFortnights.includes(tr.fortnightId)) return null;
-      if (toE.assignedFortnights.includes(tr.fortnightId)) return null;
-
-      giveCount.set(tr.fromWorkerId, (giveCount.get(tr.fromWorkerId) || 0) + 1);
-      recvCount.set(tr.toWorkerId, (recvCount.get(tr.toWorkerId) || 0) + 1);
-      if (giveCount.get(tr.fromWorkerId) > 1 || recvCount.get(tr.toWorkerId) > 1) return null;
-    }
-
-    const participants = Array.from(new Set([...giveCount.keys(), ...recvCount.keys()]));
-    for (const pid of participants) {
-      if ((giveCount.get(pid) || 0) !== 1 || (recvCount.get(pid) || 0) !== 1) return null;
-    }
-
-    const nextMap = applyVfTransfersToMap(baseMap, transfers);
-    let beforeSat = 0;
-    let afterSat = 0;
-    const gained = [];
-    const lost = [];
-
-    entries.forEach(e => {
-      const desList = getEntryDesiredList(e);
-      if (!desList.length) return;
-      desList.forEach(fid => {
-        const hadBefore = (baseMap[fid] || []).includes(e.workerId);
-        const hasAfter = (nextMap[fid] || []).includes(e.workerId);
-        if (hadBefore) beforeSat++;
-        if (hasAfter) afterSat++;
-        if (!hadBefore && hasAfter) gained.push({ entry: e, fortnightId: fid });
-        if (hadBefore && !hasAfter) lost.push({ entry: e, fortnightId: fid });
-      });
-    });
-
-    if (afterSat <= beforeSat || lost.length > 0) return null;
-
-    return {
-      kind,
-      transfers,
-      gained,
-      gainCount: afterSat - beforeSat,
-      totalSatisfied: afterSat
-    };
+  for (const tr of transfers) {
+    const fromE = entryByWid.get(tr.fromWorkerId);
+    const toE = entryByWid.get(tr.toWorkerId);
+    if (!fromE || !toE || fromE === toE) return null;
+    if (!isVfParticipant(fromE) || !isVfParticipant(toE)) return null;
+    if (!fromE.assignedFortnights.includes(tr.fortnightId)) return null;
+    if (toE.assignedFortnights.includes(tr.fortnightId)) return null;
+    if (getVfLockedList(fromE).includes(tr.fortnightId)) return null;
+    if (getEntryDesiredList(fromE).includes(tr.fortnightId)) return null;
+    if (usedFortnights.has(tr.fortnightId)) return null;
+    usedFortnights.add(tr.fortnightId);
+    give.set(tr.fromWorkerId, (give.get(tr.fromWorkerId) || 0) + 1);
+    recv.set(tr.toWorkerId, (recv.get(tr.toWorkerId) || 0) + 1);
+    addPartner(tr.fromWorkerId, tr.toWorkerId);
+    addPartner(tr.toWorkerId, tr.fromWorkerId);
   }
 
-  // 1. Intercambios directos 1 a 1
-  for (let i = 0; i < entries.length; i++) {
-    for (let j = i + 1; j < entries.length; j++) {
-      const a = entries[i];
-      const b = entries[j];
-      for (const fa of a.assignedFortnights) {
-        for (const fb of b.assignedFortnights) {
-          if (fa === fb) continue;
-          const transfers = [
-            { fromWorkerId: a.workerId, toWorkerId: b.workerId, fortnightId: fa },
-            { fromWorkerId: b.workerId, toWorkerId: a.workerId, fortnightId: fb }
-          ];
-          const sig = transfers.map(t => `${t.fromWorkerId}>${t.toWorkerId}:${t.fortnightId}`).sort().join("|");
-          if (seenSig.has(sig)) continue;
-          const ev = evaluate(transfers, "direct");
-          if (ev) {
-            seenSig.add(sig);
-            options.push({ ...ev, id: "vf-dir-" + sig });
-          }
-        }
-      }
-    }
+  const involved = Array.from(new Set([...give.keys(), ...recv.keys()]));
+  for (const wid of involved) {
+    const gives = give.get(wid) || 0;
+    const receives = recv.get(wid) || 0;
+    if (gives === 0 || gives !== receives) return null;
+    if ((partners.get(wid) || new Set()).size > VF_MAX_PARTNERS) return null;
   }
 
-  // 2. Cadenas cíclicas (3 o más enfermeras)
-  const maxCycle = Math.min(entries.length, 6);
-  function dfs(startWid, currWid, visited, path) {
-    const currEntry = entryByWid.get(currWid);
-    if (!currEntry) return;
-    const currDesiredList = getEntryDesiredList(currEntry);
-    if (!currDesiredList.length) return;
+  const nextMap = applyVfTransfersToMap(baseMap, transfers);
 
-    for (const desiredQ of currDesiredList) {
-      const holders = baseMap[desiredQ] || [];
-
-      for (const hWid of holders) {
-        if (hWid === currWid) continue;
-        if (hWid === startWid && path.length >= 2) {
-          const cycleWids = [...path, currWid];
-          const k = cycleWids.length;
-          const trs = [];
-          let ok = true;
-          for (let idx = 0; idx < k; idx++) {
-            const giver = entryByWid.get(cycleWids[idx]);
-            const receiver = entryByWid.get(cycleWids[(idx + 1) % k]);
-            const wantedList = getEntryDesiredList(receiver);
-            const matchedWanted = wantedList.find(fid => giver.assignedFortnights.includes(fid));
-            if (matchedWanted) {
-              trs.push({ fromWorkerId: giver.workerId, toWorkerId: receiver.workerId, fortnightId: matchedWanted });
-            } else {
-              const fallback = giver.assignedFortnights.find(fid => !receiver.assignedFortnights.includes(fid));
-              if (!fallback) { ok = false; break; }
-              trs.push({ fromWorkerId: giver.workerId, toWorkerId: receiver.workerId, fortnightId: fallback });
-            }
-          }
-          if (ok) {
-            const sig = trs.map(t => `${t.fromWorkerId}>${t.toWorkerId}:${t.fortnightId}`).sort().join("|");
-            if (!seenSig.has(sig)) {
-              const ev = evaluate(trs, "chain");
-              if (ev) {
-                seenSig.add(sig);
-                options.push({ ...ev, id: "vf-chn-" + sig });
-              }
-            }
-          }
-          continue;
-        }
-        if (!visited.has(hWid) && path.length + 1 < maxCycle) {
-          visited.add(hWid);
-          dfs(startWid, hWid, visited, [...path, currWid]);
-          visited.delete(hWid);
-        }
-      }
-    }
+  // Regla 6: ninguna enfermera implicada puede superar los 31 días de VAC
+  for (const wid of involved) {
+    const days = FORTNIGHTS_2027.reduce(
+      (acc, fn) => acc + ((nextMap[fn.id] || []).includes(wid) ? fn.days.length : 0),
+      0
+    );
+    if (days > VAC_ANNUAL_LIMIT) return null;
   }
+
+  let beforeSat = 0;
+  let afterSat = 0;
+  const gained = [];
+  const lost = [];
 
   entries.forEach(e => {
-    if (getEntryDesiredList(e).length) dfs(e.workerId, e.workerId, new Set([e.workerId]), []);
+    getEntryDesiredList(e).forEach(fid => {
+      const hadBefore = (baseMap[fid] || []).includes(e.workerId);
+      const hasAfter = (nextMap[fid] || []).includes(e.workerId);
+      if (hadBefore) beforeSat++;
+      if (hasAfter) afterSat++;
+      if (!hadBefore && hasAfter) gained.push({ entry: e, fortnightId: fid });
+      if (hadBefore && !hasAfter) lost.push({ entry: e, fortnightId: fid });
+    });
   });
+
+  if (!gained.length || lost.length) return null;
+
+  return {
+    kind,
+    transfers: [...transfers],
+    gained,
+    gainCount: afterSat - beforeSat,
+    totalSatisfied: afterSat,
+    participantIds: involved,
+    signature: vfTransfersSignature(transfers)
+  };
+}
+
+function computeVfSwapOptions(entries = vacationFortnights) {
+  const options = [];
+  const participants = getVfParticipants(entries);
+  if (participants.length < 2) return options;
+
+  const baseMap = buildVfBaseAssignmentMap(entries);
+  const seen = new Set();
+  const pushOption = (ev, kind, prefix) => {
+    if (!ev || seen.has(ev.signature)) return;
+    seen.add(ev.signature);
+    options.push({ ...ev, kind, id: `${prefix}-${ev.signature}` });
+  };
+
+  // 1. Intercambios bidireccionales entre dos enfermeras (1 ↔ 1)
+  const pairMoves = [];
+  for (let i = 0; i < participants.length; i++) {
+    for (let j = i + 1; j < participants.length; j++) {
+      const a = participants[i];
+      const b = participants[j];
+      const offersA = buildVfFortnightSubsets(getVfOfferableFortnights(a));
+      const offersB = buildVfFortnightSubsets(getVfOfferableFortnights(b));
+      for (const sa of offersA) {
+        for (const sb of offersB) {
+          if (sa.length !== sb.length) continue;
+          const transfers = [
+            ...sa.map(fid => ({ fromWorkerId: a.workerId, toWorkerId: b.workerId, fortnightId: fid })),
+            ...sb.map(fid => ({ fromWorkerId: b.workerId, toWorkerId: a.workerId, fortnightId: fid }))
+          ];
+          const ev = evaluateVfTransfers(transfers, entries, baseMap, "pair");
+          if (ev) pairMoves.push(ev);
+        }
+      }
+    }
+  }
+  pairMoves.forEach(ev => pushOption(ev, "pair", "vf-pair"));
+
+  // 2. Redistribuciones: una enfermera cede a dos compañeras distintas (1 ↔ 2)
+  for (let i = 0; i < pairMoves.length; i++) {
+    for (let j = i + 1; j < pairMoves.length; j++) {
+      const p1 = pairMoves[i];
+      const p2 = pairMoves[j];
+      if (!p1.participantIds.some(wid => p2.participantIds.includes(wid))) continue;
+      const transfers = [...p1.transfers, ...p2.transfers];
+      if (new Set(transfers.map(t => t.fortnightId)).size !== transfers.length) continue;
+      const ev = evaluateVfTransfers(transfers, entries, baseMap, "hub");
+      if (!ev || new Set(ev.participantIds).size < 3) continue;
+      pushOption(ev, "hub", "vf-hub");
+    }
+  }
 
   options.sort((a, b) => {
     if (b.gainCount !== a.gainCount) return b.gainCount - a.gainCount;
-    if (a.kind !== b.kind) return a.kind === "direct" ? -1 : 1;
+    if (a.kind !== b.kind) return a.kind === "pair" ? -1 : 1;
     return a.transfers.length - b.transfers.length;
   });
 
   return options;
+}
+
+function getVfVacLdSummary(assignMap) {
+  const summary = new Map();
+  vacationFortnights.forEach(ent => {
+    const w = workers.find(item => Number(item.id) === Number(ent.workerId));
+    if (!w) return;
+    const vacDays = new Set();
+    let ldDays = 0;
+    YEAR_DAYS.forEach(d => {
+      const mk = getMark(w, d.iso);
+      if (mk === "VAC") vacDays.add(d.iso);
+      if (mk === "LD") ldDays++;
+    });
+    let vacLdOverlap = 0;
+    FORTNIGHTS_2027.forEach(fn => {
+      if (!(assignMap[fn.id] || []).includes(w.id)) return;
+      fn.days.forEach(d => {
+        if (getMark(w, d.iso) === "LD") vacLdOverlap++;
+        vacDays.add(d.iso);
+      });
+    });
+    summary.set(ent.workerId, { vacDays: vacDays.size, ldDays, vacLdOverlap });
+  });
+  return summary;
+}
+
+function consolidateVfOption(option) {
+  if (!option) return;
+  option.transfers.forEach(tr => {
+    const from = entryByWidLookup(tr.fromWorkerId);
+    const to = entryByWidLookup(tr.toWorkerId);
+    if (!from || !to) return;
+    from.assignedFortnights = from.assignedFortnights.filter(fid => fid !== tr.fortnightId);
+    if (!to.assignedFortnights.includes(tr.fortnightId)) to.assignedFortnights.push(tr.fortnightId);
+    to.assignedFortnights.sort();
+    if (!Array.isArray(to.lockedFortnights)) to.lockedFortnights = [];
+    if (!to.lockedFortnights.includes(tr.fortnightId)) to.lockedFortnights.push(tr.fortnightId);
+  });
+  vfActiveOptionId = null;
+  vfCalendarMode = "original";
+  vfSideBySide = false;
+  setDirty(true);
+  renderVacationFortnightsView();
+  showVfFeedback(`Cambio consolidado: ${option.transfers.length} quincena(s) bloqueada(s) 🔒 y fuera de futuras propuestas.`);
 }
 function renderVacationFortnightsView() {
   populateVfControls();
@@ -3433,20 +3543,23 @@ function renderVacationFortnightsView() {
     getEntryDesiredList(e).forEach(fid => desiredPairs.push({ entry: e, fortnightId: fid }));
   });
   const satisfiedNow = desiredPairs.filter(p => (activeMap[p.fortnightId] || []).includes(p.entry.workerId)).length;
-  const directCount = options.filter(o => o.kind === "direct").length;
-  const chainCount = options.filter(o => o.kind === "chain").length;
+  const participants = getVfParticipants(vacationFortnights);
+  const pairCount = options.filter(o => o.kind === "pair").length;
+  const hubCount = options.filter(o => o.kind === "hub").length;
+  const vacLdSummary = getVfVacLdSummary(activeMap);
+  const atVacWarn = Array.from(vacLdSummary.values()).filter(s => s.vacDays >= VAC_ANNUAL_WARN).length;
 
   document.getElementById("vf-kpis").innerHTML = `
-    <div class="kpi"><div class="label">Enfermeras añadidas</div><div class="val">${vacationFortnights.length}</div><div class="sub">${totalAssignedFn} quincenas asignadas</div></div>
-    <div class="kpi"><div class="label">Opciones de cambio</div><div class="val" style="color:var(--primary)">${options.length}</div><div class="sub">${directCount} directas 1 a 1 · ${chainCount} cadenas</div></div>
+    <div class="kpi"><div class="label">Enfermeras añadidas</div><div class="val">${vacationFortnights.length}</div><div class="sub">${participants.length} participantes · ${totalAssignedFn} quincenas</div></div>
+    <div class="kpi"><div class="label">Combinaciones viables</div><div class="val" style="color:var(--primary)">${options.length}</div><div class="sub">${pairCount} 1 ↔ 1 · ${hubCount} 1 ↔ 2</div></div>
     <div class="kpi"><div class="label">Deseos cumplidos</div><div class="val" style="color:#047857">${satisfiedNow} / ${desiredPairs.length}</div><div class="sub">${activeOption ? "Con opción aplicada" : "En asignación original"}</div></div>
-    <div class="kpi"><div class="label">Conflictos de deseo</div><div class="val" style="color:#b45309">${conflicts.length}</div><div class="sub">Quincenas pedidas por ≥2 enf.</div></div>
+    <div class="kpi"><div class="label">Límite VAC ${VAC_ANNUAL_WARN}/${VAC_ANNUAL_LIMIT} d</div><div class="val" style="color:${atVacWarn ? "#b45309" : "#047857"}">${atVacWarn}</div><div class="sub">Enfermeras en aviso o límite</div></div>
   `;
 
   const scenEl = document.getElementById("vfActiveScenarioLabel");
   if (scenEl) {
     scenEl.textContent = activeOption
-      ? `Escenario: Opción aplicada (${activeOption.kind === "direct" ? "Intercambio 1 a 1" : "Cadena"} · +${activeOption.gainCount} deseo)`
+      ? `Escenario: Opción aplicada (${activeOption.kind === "pair" ? "Intercambio 1 ↔ 1" : "Redistribución 1 ↔ 2"} · +${activeOption.gainCount} deseo)`
       : "Escenario: Asignación original";
   }
 
@@ -3465,10 +3578,16 @@ function renderVacationFortnightsView() {
       const assignedLabels = formatFortnightSelectionDisplay(e.assignedFortnights);
       const allAssignedStillHeld = e.assignedFortnights.every(fid => (activeMap[fid] || []).includes(e.workerId));
       const anyAssignedCeded = e.assignedFortnights.some(fid => !(activeMap[fid] || []).includes(e.workerId));
+      const lockedSet = new Set(getVfLockedList(e));
       const basePills = assignedLabels.length
         ? assignedLabels.map(item => {
-            const cls = anyAssignedCeded && !allAssignedStillHeld ? "vf-pill-ceded" : "vf-pill-base";
-            return `<span class="vf-pill ${cls}" title="${escapeHtml(item.fullTitle)}">${item.isFullMonth ? "🗓️ " : ""}${escapeHtml(item.label)}${anyAssignedCeded ? " (mod.)" : ""}</span>`;
+            const ids = item.fortnightIds || [];
+            const allLocked = ids.length > 0 && ids.every(id => lockedSet.has(id));
+            const anyLocked = ids.some(id => lockedSet.has(id));
+            const cls = allLocked ? "vf-pill-locked" : (anyAssignedCeded && !allAssignedStillHeld ? "vf-pill-ceded" : "vf-pill-base");
+            const lockMark = anyLocked ? "🔒 " : "";
+            const title = allLocked ? "Quincena consolidada: no se vuelve a ofrecer" : item.fullTitle;
+            return `<span class="vf-pill ${cls}" title="${escapeHtml(title)}">${lockMark}${item.isFullMonth ? "🗓️ " : ""}${escapeHtml(item.label)}${anyAssignedCeded ? " (mod.)" : ""}</span>`;
           }).join("")
         : `<span style="color:var(--muted); font-size:0.75rem;">Ninguna</span>`;
 
@@ -3493,11 +3612,18 @@ function renderVacationFortnightsView() {
         ? `<span style="color:#047857; font-weight:700;">★ Deseo logrado</span>`
         : (desiredList.length ? `<span style="color:var(--muted);">Pendiente</span>` : `<span style="color:var(--muted);">—</span>`);
 
+      const vacInfo = vacLdSummary.get(e.workerId) || { vacDays: 0, ldDays: 0, vacLdOverlap: 0 };
+      const vacColor = vacInfo.vacDays > VAC_ANNUAL_LIMIT ? "#b91c1c" : (vacInfo.vacDays >= VAC_ANNUAL_WARN ? "#b45309" : "var(--muted)");
+      const participationNote = isVfParticipant(e)
+        ? `<span style="color:#047857;">Participa</span>`
+        : `<span style="color:var(--muted);">No participa</span>`;
+
       return `<tr>
         <td>
           <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:${e.color}; margin-right:6px;"></span>
           <strong>${escapeHtml(getWorkerNameById(e.workerId))}</strong>
           ${renderWorkerGroupBadges(e.workerId)}
+          <div style="font-size:0.68rem; color:${vacColor}; margin-top:2px;">VAC 2027: ${vacInfo.vacDays}/${VAC_ANNUAL_LIMIT} d · LD: ${vacInfo.ldDays}${vacInfo.vacLdOverlap ? ` · ⚠ ${vacInfo.vacLdOverlap} d solapan LD` : ""} · ${participationNote}</div>
         </td>
         <td>${basePills}</td>
         <td>${desiredHtml}</td>
@@ -3558,6 +3684,9 @@ function renderVacationFortnightsView() {
       if (!desList.length) {
         return `<li><strong>${escapeHtml(getWorkerShortNameById(e.workerId))}</strong>: sin quincenas deseadas definidas.</li>`;
       }
+      if (!isVfParticipant(e)) {
+        return `<li><strong>${escapeHtml(getWorkerShortNameById(e.workerId))}</strong>: ya disfruta de sus quincenas deseadas, <strong>no participa</strong> en cambios.</li>`;
+      }
       const formattedDes = formatFortnightSelectionDisplay(desList).map(x => x.label).join(" y ");
       const details = desList.map(fid => {
         const fn = FORTNIGHT_MAP.get(fid);
@@ -3576,12 +3705,15 @@ function renderVacationFortnightsView() {
   const optsPanel = document.getElementById("vf-options-panel");
   const filteredOpts = options.filter(o => vfOptionFilter === "all" || o.kind === vfOptionFilter);
   if (!filteredOpts.length) {
-    optsPanel.innerHTML = `<p style="font-size:0.8rem; color:var(--muted);">No hay opciones de cambio que cumplan el criterio actual con las asignaciones y preferencias registradas.</p>`;
+    const emptyMsg = participants.length < 2
+      ? "Se necesitan al menos dos enfermeras con algún deseo pendiente para calcular combinaciones."
+      : "No hay combinaciones viables con las asignaciones y preferencias actuales (nadie mejora sin que otra pierda).";
+    optsPanel.innerHTML = `<p style="font-size:0.8rem; color:var(--muted);">${emptyMsg}</p>`;
   } else {
-    optsPanel.innerHTML = filteredOpts.map((opt, idx) => {
+    optsPanel.innerHTML = `<div class="vf-options-scroll">${filteredOpts.map((opt, idx) => {
       const isAct = vfActiveOptionId === opt.id;
-      const badgeCls = opt.kind === "direct" ? "s-SWAP-OK" : "s-SWAP";
-      const badgeTxt = opt.kind === "direct" ? "1 a 1 · Directo" : `Cadena (${opt.transfers.length})`;
+      const badgeCls = opt.kind === "pair" ? "s-SWAP-OK" : "s-SWAP";
+      const badgeTxt = opt.kind === "pair" ? "1 ↔ 1" : `1 ↔ 2 · Redistribución`;
       const trLines = opt.transfers.map(tr => {
         const fn = FORTNIGHT_MAP.get(tr.fortnightId);
         const recDesired = getEntryDesiredList(entryByWidLookup(tr.toWorkerId));
@@ -3599,19 +3731,29 @@ function renderVacationFortnightsView() {
             <span class="badge ${badgeCls}">${badgeTxt}</span>
             <span style="font-size:0.76rem; color:#047857; font-weight:700;">+${opt.gainCount} deseo${opt.gainCount === 1 ? "" : "s"}</span>
           </div>
-          <button type="button" class="${isAct ? "success" : "primary"}" data-vf-apply-opt="${escapeHtml(opt.id)}" style="padding:4px 10px; font-size:0.75rem;">
-            ${isAct ? "✓ Aplicada" : "Aplicar opción"}
-          </button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="${isAct ? "success" : "primary"}" data-vf-apply-opt="${escapeHtml(opt.id)}" style="padding:4px 10px; font-size:0.75rem;">
+              ${isAct ? "✓ Aplicada" : "Aplicar opción"}
+            </button>
+            <button type="button" data-vf-consolidate="${escapeHtml(opt.id)}" style="padding:4px 10px; font-size:0.75rem;" title="Aplica el cambio de forma definitiva y bloquea 🔒 las quincenas obtenidas">🔒 Consolidar</button>
+          </div>
         </div>
         <ul style="padding-left:18px; font-size:0.78rem;">${trLines}</ul>
       </div>`;
-    }).join("");
+    }).join("")}</div>`;
 
     optsPanel.querySelectorAll("button[data-vf-apply-opt]").forEach(btn => {
       btn.addEventListener("click", () => {
         vfActiveOptionId = btn.dataset.vfApplyOpt;
         vfCalendarMode = "selected";
         renderVacationFortnightsView();
+      });
+    });
+
+    optsPanel.querySelectorAll("button[data-vf-consolidate]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const opt = options.find(o => o.id === btn.dataset.vfConsolidate);
+        if (opt) consolidateVfOption(opt);
       });
     });
   }
@@ -3645,8 +3787,9 @@ function buildSingleVfCalendarHtml(monthsList, assignMap, titleTag) {
         const ent = entryMap.get(wid);
         const origHas = ent ? ent.assignedFortnights.includes(fn.id) : false;
         const isDesired = ent ? getEntryDesiredList(ent).includes(fn.id) : false;
-        const badgeCls = !origHas ? "vf-pill-gained" : (isDesired ? "vf-pill-desired" : "vf-pill-base");
-        const prefix = !origHas ? "★ " : "";
+        const isLocked = ent ? getVfLockedList(ent).includes(fn.id) : false;
+        const badgeCls = !origHas ? "vf-pill-gained" : (isDesired ? "vf-pill-desired" : (isLocked ? "vf-pill-locked" : "vf-pill-base"));
+        const prefix = (isLocked ? "🔒 " : "") + (!origHas ? "★ " : "");
         return `<span class="vf-pill ${badgeCls}" style="border-left:3px solid ${ent ? ent.color : "#64748b"};">${prefix}${escapeHtml(getWorkerShortNameById(wid))}</span>`;
       }).join("") : `<span style="font-size:0.71rem; color:var(--muted);">Sin asignar</span>`;
 
@@ -3815,10 +3958,12 @@ function loadVfFourNurseExample() {
         ? vacationFortnights[existingIdx].color
         : VF_COLORS[vacationFortnights.length % VF_COLORS.length];
 
+      const prevLocked = existingIdx >= 0 ? getVfLockedList(vacationFortnights[existingIdx]) : [];
       const entryObj = {
         workerId: wid,
         color,
         assignedFortnights: assignedList,
+        lockedFortnights: prevLocked.filter(fid => assignedList.includes(fid)),
         desiredFortnights: desiredList,
         desiredFortnight: desiredList[0] || ""
       };
@@ -3863,23 +4008,54 @@ function loadVfFourNurseExample() {
         : null;
       const finalMap = activeOption ? applyVfTransfersToMap(baseMap, activeOption.transfers) : baseMap;
 
-      let totalDaysMarked = 0;
+      // Regla 6: total VAC ≤ 31 días/año (aviso a los 30) y VAC nunca solapa LD
+      const planned = new Map();
       vacationFortnights.forEach(ent => {
         const w = workers.find(item => Number(item.id) === Number(ent.workerId));
         if (!w) return;
+        const days = new Set();
+        const ldDays = new Set();
+        YEAR_DAYS.forEach(d => {
+          const mk = getMark(w, d.iso);
+          if (mk === "VAC") days.add(d.iso);
+          if (mk === "LD") ldDays.add(d.iso);
+        });
         FORTNIGHTS_2027.forEach(fn => {
-          if ((finalMap[fn.id] || []).includes(w.id)) {
-            fn.days.forEach(d => {
-              setMark(w, d.iso, "VAC");
-              totalDaysMarked++;
-            });
+          if ((finalMap[fn.id] || []).includes(w.id)) fn.days.forEach(d => days.add(d.iso));
+        });
+        planned.set(w.id, { worker: w, days, ldDays });
+      });
+
+      const overLimit = [];
+      planned.forEach(({ days }, wid) => {
+        if (days.size > VAC_ANNUAL_LIMIT) overLimit.push(`${getWorkerShortNameById(wid)} (${days.size} d)`);
+      });
+      if (overLimit.length) {
+        showVfFeedback(`No se aplica: se superan los ${VAC_ANNUAL_LIMIT} días de VAC en 2027 → ${overLimit.join(", ")}.`, true);
+        return;
+      }
+
+      let totalDaysMarked = 0;
+      let ldSkipped = 0;
+      const vacWarnings = [];
+      planned.forEach(({ worker, days, ldDays }, wid) => {
+        days.forEach(iso => {
+          if (ldDays.has(iso)) { ldSkipped++; return; }
+          if (getMark(worker, iso) !== "VAC") {
+            setMark(worker, iso, "VAC");
+            totalDaysMarked++;
           }
         });
+        if (days.size >= VAC_ANNUAL_WARN) vacWarnings.push(`${getWorkerShortNameById(wid)}: ${days.size} d`);
       });
 
       setDirty(true);
       refreshAll();
-      showVfFeedback(`Aplicadas quincenas a marcas VAC (${totalDaysMarked} días marcados en el calendario).`);
+      let vacMsg = `Aplicadas quincenas a marcas VAC (${totalDaysMarked} días nuevos`;
+      if (ldSkipped) vacMsg += ` · ${ldSkipped} días no marcados por coincidir con LD`;
+      vacMsg += ").";
+      if (vacWarnings.length) vacMsg += ` ⚠️ Aviso límite ${VAC_ANNUAL_LIMIT} d: ${vacWarnings.join(", ")}.`;
+      showVfFeedback(vacMsg, vacWarnings.length > 0);
     });
   }
 
