@@ -1,11 +1,12 @@
 Nurse shifts manager.
 
-Not for shifts iterations. Spanish only for now. Requires http server with php enabled for storage handling)
+Not for shifts iterations. Spanish only for now. Requires http server with php enabled for storage handling.
 Open index.html in local browser for a quick preview (with missing save or load functions)
 Use the docker compose template for headless and super simple all-in-one apache-php server deploy. 
-No interface, no config options. Only compose adjustment is needed. Or use your existing httpd service.
+No interface, no config options. Only compose file setup is needed. Or use your existing httpd service.
 
 For aio webserver setup:
+
 Edit the compose file.
 Set the http port and your prefered volumes/binds paths on the docker-compose file, save and deploy the container.
 
@@ -30,13 +31,13 @@ T for evening shift (15h -> 22h, 7 hours)
 N for night shift (22h -> 08h next day, 10 hours)
 Leave empty for free days.
 
-Save changes to xlsx or export to a csv file, at your own: the system can read both if you followed instructions above.
+Save changes to xlsx or export to a csv file, at your own: the system can read both if you followed instructions above properly.
 
 Go to your http://IP:PORT running server.
 Load your shifts xlsx/csv file: [CARGAR]
 The system reads the 24w saved shifts cycle and extends it to entire 2027 year (52 weeks). 
-First shift of the nurse 01 on the file will start aligned (ENTIRE 1st WEEK) to 2027 JAN-1, but it can be aligned to any date, or begin aligned to any nurse assignment period, or both.
-A new cycle starts at the next day of the last day of previous cycle:
+First shift of the nurse 01 on the file will start aligned (ENTIRE 1st WEEK of year) to 2027 JAN-1, but it can be changed to any date, or begin aligned to any nurse assignment period, or both.
+A new 24w cycle restarts at the next day of the last day of previous cycle, and again... up to 31/12/27
 
    [ 1/1/27 ------------------------------------------------------------------ 31/12/27]
    | WEEK 1____________________________________________________________________WEEK 52 |
@@ -56,7 +57,7 @@ Alignment explanation:
 You can load and manage up to 3 different shifts files, and swap between them.
 
 Avaliable customizations:
-Nurse's names, groups, additional freedays (LDs), holydays (VAC), shifts swapping compatibility between nurses.
+Nurse's names, groups, additional freedays (LDs), holydays (VAC), shifts swapping compatibility checks between nurses.
 
 ========================================================================================================
 
