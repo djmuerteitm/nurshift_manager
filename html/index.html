@@ -581,34 +581,85 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .vf-q-picker {
+    .vf-month-picker {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-      gap: 6px;
-      max-height: 190px;
-      overflow-y: auto;
-      padding: 8px;
+      grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+      gap: 5px;
+      padding: 7px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
     }
-    .vf-q-chk {
+    .vf-month-group {
       display: flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.74rem;
-      padding: 4px 6px;
-      border-radius: 6px;
+      flex-direction: column;
+      gap: 3px;
+      padding: 3px;
       border: 1px solid var(--border);
+      border-radius: 7px;
       background: var(--bg);
-      cursor: pointer;
-      user-select: none;
     }
-    .vf-q-chk.selected {
+    .vf-month-group.has-sel {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .vf-month-name {
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: capitalize;
+      padding: 2px 0;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .vf-month-name:hover { border-color: var(--primary); }
+    .vf-month-name.partial {
       background: var(--primary-light);
       border-color: var(--primary);
-      font-weight: 700;
       color: var(--primary);
+    }
+    .vf-month-name.on {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .vf-half-row { display: flex; gap: 3px; }
+    .vf-half-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 0;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .vf-half-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .vf-half-btn.on {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .vf-match-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 10px;
+    }
+    .vf-match-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: var(--bg);
+    }
+    .vf-match-card.previewing {
+      border-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
     }
     .vf-table-wrap {
       overflow-x: auto;
@@ -671,23 +722,6 @@
       background: #e2e8f0;
       color: #334155;
       border-color: #94a3b8;
-    }
-    .vf-options-scroll {
-      max-height: 560px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-    .vf-option-card {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      background: var(--bg);
-      margin-bottom: 10px;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .vf-option-card.active-opt {
-      border-color: #10b981;
-      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
     }
     .vf-conflict-box {
       border: 1px solid #f59e0b;
@@ -1177,33 +1211,11 @@
             <button type="button" id="btnVfSyncFromMarks" title="Detectar quincenas completas con marcas VAC actuales de esta enfermera">🔄 Leer VAC actuales</button>
           </div>
 
-          <div class="vf-field-row">
-            <label>
-              Asignación rápida por mes:
-              <select id="vfQuickMonthSelect" style="width:100%;">
-                <option value="">— Seleccionar mes —</option>
-                <option value="0">Enero (1.ª y 2.ª)</option>
-                <option value="1">Febrero (1.ª y 2.ª)</option>
-                <option value="2">Marzo (1.ª y 2.ª)</option>
-                <option value="3">Abril (1.ª y 2.ª)</option>
-                <option value="4">Mayo (1.ª y 2.ª)</option>
-                <option value="5" selected>Junio (1.ª y 2.ª)</option>
-                <option value="6">Julio (1.ª y 2.ª)</option>
-                <option value="7">Agosto (1.ª y 2.ª)</option>
-                <option value="8">Septiembre (1.ª y 2.ª)</option>
-                <option value="9">Octubre (1.ª y 2.ª)</option>
-                <option value="10">Noviembre (1.ª y 2.ª)</option>
-                <option value="11">Diciembre (1.ª y 2.ª)</option>
-              </select>
-            </label>
-            <button type="button" id="btnVfSetFullMonth">Asignar mes completo</button>
-            <button type="button" id="btnVfClearQuincenasSel">Limpiar quincenas</button>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:5px;">
+            <span style="font-size:0.76rem; font-weight:700; color:var(--muted);">Quincenas asignadas · pulsa el mes para marcarlo completo</span>
+            <button type="button" id="btnVfClearQuincenasSel" style="padding:2px 8px; font-size:0.72rem;">Limpiar</button>
           </div>
-
-          <div style="font-size:0.76rem; font-weight:700; color:var(--muted); margin-bottom:4px;">
-            Quincenas asignadas (marca una o varias quincenas completas):
-          </div>
-          <div id="vfAssignedQuincenasPicker" class="vf-q-picker" style="margin-bottom:8px;"></div>
+          <div id="vfAssignedQuincenasPicker" class="vf-month-picker" style="margin-bottom:8px;"></div>
           <div id="vfAssignedPreview" style="font-size:0.78rem; font-weight:600; padding:6px 8px; border-radius:6px; background:var(--surface); border:1px solid var(--border);">
             Asignadas actuales: <span style="color:var(--muted); font-weight:400;">Ninguna</span>
           </div>
@@ -1219,7 +1231,7 @@
                 <button type="button" id="btnVfClearDesiredSel" style="padding:2px 7px; font-size:0.72rem;">Limpiar</button>
               </div>
             </div>
-            <div id="vfDesiredPicker" class="vf-q-picker" style="margin-bottom:8px;"></div>
+            <div id="vfDesiredPicker" class="vf-month-picker" style="margin-bottom:8px;"></div>
             <div id="vfDesiredPreview" style="font-size:0.78rem; font-weight:600; margin-bottom:8px; padding:6px 8px; border-radius:6px; background:var(--surface); border:1px solid var(--border);">
               Selección actual: <span style="color:var(--muted); font-weight:400;">Ninguna</span>
             </div>
@@ -1261,16 +1273,15 @@
       </div>
 
       <div class="card" style="margin-bottom:0;">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-          <div>
-            <strong style="font-size:0.95rem;">🔁 Combinaciones posibles</strong>
-            <div style="font-size:0.76rem; color:var(--muted);">Intercambios 1 ↔ 1 y redistribuciones 1 ↔ 2 · todas las combinaciones viables</div>
-          </div>
-          <div style="display:flex; gap:4px; flex-wrap:wrap;">
-            <button type="button" class="mode-pill active" data-vf-opt-filter="all">Todas</button>
-            <button type="button" class="mode-pill" data-vf-opt-filter="pair">1 ↔ 1</button>
-            <button type="button" class="mode-pill" data-vf-opt-filter="hub">1 ↔ 2</button>
-          </div>
+        <div style="margin-bottom:8px;">
+          <strong style="font-size:0.95rem;">🔁 Posibilidades de cambio</strong>
+          <div style="font-size:0.76rem; color:var(--muted);">Elige una enfermera y consulta con qué compañeras puede cambiar</div>
+        </div>
+        <div class="vf-field-row" style="margin-bottom:10px;">
+          <label>
+            Enfermera:
+            <select id="vfMatchNurseSelect" style="width:100%;"></select>
+          </label>
         </div>
         <div id="vf-options-panel"></div>
       </div>
@@ -3002,7 +3013,8 @@ let vfEditingWorkerId = null;
 let vfActiveOptionId = null;
 let vfCalendarMode = "original"; // "original" | "selected"
 let vfSideBySide = false;
-let vfOptionFilter = "all"; // "all" | "pair" | "hub"
+let vfSelectedMatchWorkerId = null;
+const vfVariantChoice = new Map(); // compañera(s) compatible(s) -> id de la variante elegida
 
 function formatFortnightSelectionDisplay(fortnightIds) {
   const valid = Array.from(new Set((fortnightIds || []).filter(id => FORTNIGHT_MAP.has(String(id)))));
@@ -3124,6 +3136,54 @@ function getMonthFortnightIds(monthIdx) {
   return [`2027-${mm}-q1`, `2027-${mm}-q2`].filter(id => FORTNIGHT_MAP.has(id));
 }
 
+/* Selector compacto de meses con sus dos quincenas anidadas.
+   Pulsar el nombre del mes marca/desmarca el mes completo; cada botón 1.ª/2.ª
+   marca esa quincena por separado. */
+function buildVfMonthPickerHtml(selected, kind) {
+  return MONTHS.map((name, m) => {
+    const ids = getMonthFortnightIds(m);
+    const full = ids.length > 0 && ids.every(id => selected.has(id));
+    const any = ids.some(id => selected.has(id));
+    const halves = ids.map(id => {
+      const fn = FORTNIGHT_MAP.get(id);
+      const on = selected.has(id);
+      return `<button type="button" class="vf-half-btn${on ? " on" : ""}" data-vf-pick="${kind}" data-vf-pick-fn="${id}" title="${escapeHtml(fn.label)}">${fn.half === 1 ? "1.ª" : "2.ª"}</button>`;
+    }).join("");
+    return `<div class="vf-month-group${any ? " has-sel" : ""}">
+      <button type="button" class="vf-month-name${full ? " on" : any ? " partial" : ""}" data-vf-pick="${kind}" data-vf-pick-month="${m}" title="Marcar ${escapeHtml(name)} completo (1.ª y 2.ª quincena)">${escapeHtml(name.slice(0, 3))}</button>
+      <div class="vf-half-row">${halves}</div>
+    </div>`;
+  }).join("");
+}
+
+function bindVfMonthPicker(container, kind) {
+  const target = kind === "desired" ? vfDraftDesired : vfDraftQuincenas;
+  container.querySelectorAll(`button[data-vf-pick="${kind}"]`).forEach(btn => {
+    btn.addEventListener("click", () => {
+      const monthAttr = btn.dataset.vfPickMonth;
+      const ids = monthAttr !== undefined
+        ? getMonthFortnightIds(monthAttr)
+        : [btn.dataset.vfPickFn];
+      toggleVfPick(target, ids, kind === "desired");
+    });
+  });
+}
+
+function toggleVfPick(target, ids, isDesired) {
+  const allOn = ids.every(id => target.has(id));
+  if (allOn) {
+    ids.forEach(id => target.delete(id));
+  } else {
+    const missing = ids.filter(id => !target.has(id));
+    if (isDesired && target.size + missing.length > 2) {
+      showVfFeedback("Solo puedes seleccionar hasta 2 quincenas deseadas por enfermera.", true);
+      return;
+    }
+    missing.forEach(id => target.add(id));
+  }
+  populateVfControls();
+}
+
 function populateVfControls() {
   const selW = document.getElementById("vfWorkerSelect");
   const picker = document.getElementById("vfAssignedQuincenasPicker");
@@ -3148,22 +3208,8 @@ function populateVfControls() {
     selW.value = String(workers[0].id);
   }
 
-  picker.innerHTML = FORTNIGHTS_2027.map(fn => {
-    const checked = vfDraftQuincenas.has(fn.id);
-    return `<label class="vf-q-chk ${checked ? "selected" : ""}" title="${escapeHtml(fn.label)}">
-      <input type="checkbox" data-vf-q-chk="${fn.id}" ${checked ? "checked" : ""} />
-      <span>${escapeHtml(fn.code)}</span>
-    </label>`;
-  }).join("");
-
-  picker.querySelectorAll("input[data-vf-q-chk]").forEach(chk => {
-    chk.addEventListener("change", () => {
-      const fid = chk.dataset.vfQChk;
-      if (chk.checked) vfDraftQuincenas.add(fid);
-      else vfDraftQuincenas.delete(fid);
-      populateVfControls();
-    });
-  });
+  picker.innerHTML = buildVfMonthPickerHtml(vfDraftQuincenas, "assigned");
+  bindVfMonthPicker(picker, "assigned");
 
   if (assignedPreview) {
     const formattedAssigned = formatFortnightSelectionDisplay(Array.from(vfDraftQuincenas));
@@ -3177,32 +3223,8 @@ function populateVfControls() {
     }
   }
 
-  const maxReached = vfDraftDesired.size >= 2;
-  desPicker.innerHTML = FORTNIGHTS_2027.map(fn => {
-    const checked = vfDraftDesired.has(fn.id);
-    const disabled = !checked && maxReached;
-    return `<label class="vf-q-chk ${checked ? "selected" : ""}" style="${disabled ? "opacity:0.5; cursor:not-allowed;" : ""}" title="${escapeHtml(fn.label)}">
-      <input type="checkbox" data-vf-des-chk="${fn.id}" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""} />
-      <span>${escapeHtml(fn.code)}</span>
-    </label>`;
-  }).join("");
-
-  desPicker.querySelectorAll("input[data-vf-des-chk]").forEach(chk => {
-    chk.addEventListener("change", () => {
-      const fid = chk.dataset.vfDesChk;
-      if (chk.checked) {
-        if (vfDraftDesired.size >= 2) {
-          chk.checked = false;
-          showVfFeedback("Solo puedes seleccionar hasta 2 quincenas deseadas por enfermera.", true);
-          return;
-        }
-        vfDraftDesired.add(fid);
-      } else {
-        vfDraftDesired.delete(fid);
-      }
-      populateVfControls();
-    });
-  });
+  desPicker.innerHTML = buildVfMonthPickerHtml(vfDraftDesired, "desired");
+  bindVfMonthPicker(desPicker, "desired");
 
   if (desCounter) desCounter.textContent = `${vfDraftDesired.size} / 2 seleccionadas`;
   if (desPreview) {
@@ -3477,6 +3499,32 @@ function computeVfSwapOptions(entries = vacationFortnights) {
   return options;
 }
 
+/* Compañeras compatibles con una enfermera, agrupadas por el conjunto de
+   compañeras con las que cambia (1 ↔ 1 o 1 ↔ 2) y con sus variantes. */
+function getVfCompatibleGroups(options, workerId) {
+  const groups = new Map();
+  options.forEach(opt => {
+    if (!opt.participantIds.includes(workerId)) return;
+    const others = opt.participantIds.filter(id => id !== workerId).sort((a, b) => a - b);
+    const key = others.join("-");
+    if (!groups.has(key)) groups.set(key, { key, others, options: [] });
+    groups.get(key).options.push(opt);
+  });
+  const list = Array.from(groups.values());
+  list.forEach(g => g.options.sort((a, b) => b.gainCount - a.gainCount));
+  return list;
+}
+
+function getVfVariantLabel(opt, workerId) {
+  const code = tr => {
+    const fn = FORTNIGHT_MAP.get(tr.fortnightId);
+    return fn ? fn.code : tr.fortnightId;
+  };
+  const gives = opt.transfers.filter(tr => tr.fromWorkerId === workerId).map(code);
+  const gets = opt.transfers.filter(tr => tr.toWorkerId === workerId).map(code);
+  return `cede ${gives.join("+") || "—"} · recibe ${gets.join("+") || "—"}`;
+}
+
 function getVfVacLdSummary(assignMap) {
   const summary = new Map();
   vacationFortnights.forEach(ent => {
@@ -3502,8 +3550,80 @@ function getVfVacLdSummary(assignMap) {
   return summary;
 }
 
+/* Días VAC resultantes de un reparto de quincenas (regla 6: máx. 31 d/año, sin solapar LD) */
+function computeVfPlannedMarks(finalMap) {
+  const planned = new Map();
+  vacationFortnights.forEach(ent => {
+    const w = workers.find(item => Number(item.id) === Number(ent.workerId));
+    if (!w) return;
+    const days = new Set();
+    const ldDays = new Set();
+    YEAR_DAYS.forEach(d => {
+      const mk = getMark(w, d.iso);
+      if (mk === "VAC") days.add(d.iso);
+      if (mk === "LD") ldDays.add(d.iso);
+    });
+    FORTNIGHTS_2027.forEach(fn => {
+      if ((finalMap[fn.id] || []).includes(w.id)) fn.days.forEach(d => days.add(d.iso));
+    });
+    planned.set(w.id, { worker: w, days, ldDays });
+  });
+  return planned;
+}
+
+function getVfOverLimit(planned) {
+  const over = [];
+  planned.forEach(({ days }, wid) => {
+    if (days.size > VAC_ANNUAL_LIMIT) over.push(`${getWorkerShortNameById(wid)} (${days.size} d)`);
+  });
+  return over;
+}
+
+/* Escribe las quincenas planificadas como marcas VAC en el calendario individual y general */
+function writeVfPlannedMarks(planned) {
+  let marked = 0;
+  let ldSkipped = 0;
+  const warnings = [];
+  planned.forEach(({ worker, days, ldDays }, wid) => {
+    days.forEach(iso => {
+      if (ldDays.has(iso)) { ldSkipped++; return; }
+      if (getMark(worker, iso) !== "VAC") {
+        setMark(worker, iso, "VAC");
+        marked++;
+      }
+    });
+    if (days.size >= VAC_ANNUAL_WARN) warnings.push(`${getWorkerShortNameById(wid)}: ${days.size} d`);
+  });
+  return { marked, ldSkipped, warnings };
+}
+
+function applyVfAssignmentsToVacMarks(finalMap) {
+  const planned = computeVfPlannedMarks(finalMap);
+  const over = getVfOverLimit(planned);
+  if (over.length) {
+    return { ok: false, message: `No se aplica: se superan los ${VAC_ANNUAL_LIMIT} días de VAC en 2027 → ${over.join(", ")}.` };
+  }
+  const res = writeVfPlannedMarks(planned);
+  setDirty(true);
+  refreshAll();
+  let msg = `Aplicadas quincenas a marcas VAC (${res.marked} días nuevos`;
+  if (res.ldSkipped) msg += ` · ${res.ldSkipped} días no marcados por coincidir con LD`;
+  msg += ").";
+  if (res.warnings.length) msg += ` ⚠️ Aviso límite ${VAC_ANNUAL_LIMIT} d: ${res.warnings.join(", ")}.`;
+  return { ok: true, message: msg, warn: res.warnings.length > 0 };
+}
+
 function consolidateVfOption(option) {
   if (!option) return;
+
+  // Comprobación previa: el cambio consolidado no puede superar el límite anual de VAC
+  const planned = computeVfPlannedMarks(applyVfTransfersToMap(buildVfBaseAssignmentMap(vacationFortnights), option.transfers));
+  const over = getVfOverLimit(planned);
+  if (over.length) {
+    showVfFeedback(`No se consolida: se superan los ${VAC_ANNUAL_LIMIT} días de VAC en 2027 → ${over.join(", ")}.`, true);
+    return;
+  }
+
   option.transfers.forEach(tr => {
     const from = entryByWidLookup(tr.fromWorkerId);
     const to = entryByWidLookup(tr.toWorkerId);
@@ -3517,9 +3637,11 @@ function consolidateVfOption(option) {
   vfActiveOptionId = null;
   vfCalendarMode = "original";
   vfSideBySide = false;
+  vfVariantChoice.clear();
   setDirty(true);
-  renderVacationFortnightsView();
-  showVfFeedback(`Cambio consolidado: ${option.transfers.length} quincena(s) bloqueada(s) 🔒 y fuera de futuras propuestas.`);
+  const res = writeVfPlannedMarks(planned);
+  refreshAll();
+  showVfFeedback(`Cambio consolidado 🔒 y trasladado al calendario individual y general (${res.marked} días VAC nuevos).`);
 }
 function renderVacationFortnightsView() {
   populateVfControls();
@@ -3701,51 +3823,87 @@ function renderVacationFortnightsView() {
   }
   confPanel.innerHTML = confHtml;
 
-  // Opciones de cambios propuestas
+  // Posibilidades de cambio de la enfermera elegida
   const optsPanel = document.getElementById("vf-options-panel");
-  const filteredOpts = options.filter(o => vfOptionFilter === "all" || o.kind === vfOptionFilter);
-  if (!filteredOpts.length) {
-    const emptyMsg = participants.length < 2
-      ? "Se necesitan al menos dos enfermeras con algún deseo pendiente para calcular combinaciones."
-      : "No hay combinaciones viables con las asignaciones y preferencias actuales (nadie mejora sin que otra pierda).";
-    optsPanel.innerHTML = `<p style="font-size:0.8rem; color:var(--muted);">${emptyMsg}</p>`;
+  const matchSel = document.getElementById("vfMatchNurseSelect");
+  if (matchSel) {
+    matchSel.innerHTML = "";
+    if (!participants.length) {
+      matchSel.disabled = true;
+      matchSel.add(new Option("— Sin enfermeras participantes —", ""));
+      vfSelectedMatchWorkerId = null;
+    } else {
+      matchSel.disabled = false;
+      participants.forEach(e => matchSel.add(new Option(getWorkerShortNameById(e.workerId), String(e.workerId))));
+      if (!participants.some(e => e.workerId === vfSelectedMatchWorkerId)) {
+        vfSelectedMatchWorkerId = participants[0].workerId;
+      }
+      matchSel.value = String(vfSelectedMatchWorkerId);
+    }
+  }
+
+  const matchEntry = participants.find(e => e.workerId === vfSelectedMatchWorkerId) || null;
+  if (!matchEntry) {
+    optsPanel.innerHTML = `<p style="font-size:0.8rem; color:var(--muted);">${participants.length
+      ? "Selecciona una enfermera para ver sus cambios posibles."
+      : "Se necesitan al menos dos enfermeras con algún deseo pendiente para calcular combinaciones."}</p>`;
   } else {
-    optsPanel.innerHTML = `<div class="vf-options-scroll">${filteredOpts.map((opt, idx) => {
-      const isAct = vfActiveOptionId === opt.id;
-      const badgeCls = opt.kind === "pair" ? "s-SWAP-OK" : "s-SWAP";
-      const badgeTxt = opt.kind === "pair" ? "1 ↔ 1" : `1 ↔ 2 · Redistribución`;
-      const trLines = opt.transfers.map(tr => {
-        const fn = FORTNIGHT_MAP.get(tr.fortnightId);
-        const recDesired = getEntryDesiredList(entryByWidLookup(tr.toWorkerId));
-        const fulfills = recDesired.includes(tr.fortnightId);
-        return `<li style="margin:3px 0;">
-          <strong>${escapeHtml(getWorkerShortNameById(tr.fromWorkerId))}</strong> cede <strong>${escapeHtml(fn ? fn.code : tr.fortnightId)}</strong> a <strong>${escapeHtml(getWorkerShortNameById(tr.toWorkerId))}</strong>
-          ${fulfills ? `<span class="vf-pill vf-pill-gained">★ Cumple deseo</span>` : ""}
-        </li>`;
-      }).join("");
+    const groups = getVfCompatibleGroups(options, matchEntry.workerId);
+    const matchDesires = formatFortnightSelectionDisplay(getEntryDesiredList(matchEntry)).map(x => x.label).join(" · ");
 
-      return `<div class="vf-option-card ${isAct ? "active-opt" : ""}">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <strong>Opción #${idx + 1}</strong>
-            <span class="badge ${badgeCls}">${badgeTxt}</span>
-            <span style="font-size:0.76rem; color:#047857; font-weight:700;">+${opt.gainCount} deseo${opt.gainCount === 1 ? "" : "s"}</span>
+    let optsHtml = `<div style="font-size:0.78rem; padding:8px 10px; border-radius:8px; background:var(--bg); border:1px solid var(--border); margin-bottom:10px;">
+      <strong>${escapeHtml(getWorkerShortNameById(matchEntry.workerId))}</strong> desea <strong>${escapeHtml(matchDesires || "sin preferencias")}</strong> ·
+      ${groups.length
+        ? `<strong style="color:#047857;">${groups.length} compañera${groups.length === 1 ? "" : "s"} compatible${groups.length === 1 ? "" : "s"}</strong>`
+        : `<span style="color:var(--muted);">sin compañeras compatibles por ahora</span>`}
+    </div>`;
+
+    if (groups.length) {
+      optsHtml += `<div class="vf-match-grid">${groups.map(group => {
+        const chosen = group.options.find(o => o.id === vfVariantChoice.get(group.key)) || group.options[0];
+        const isPreview = vfCalendarMode === "selected" && vfActiveOptionId === chosen.id;
+        const partnerNames = group.others.map(id => escapeHtml(getWorkerShortNameById(id))).join(" + ");
+        const partnerPrefs = group.others.map(id => {
+          const ent = entryByWidLookup(id);
+          const labels = formatFortnightSelectionDisplay(getEntryDesiredList(ent)).map(x => x.label).join(", ");
+          return `<div style="font-size:0.74rem; color:var(--muted);"><strong style="color:var(--text);">${escapeHtml(getWorkerShortNameById(id))}</strong> desea: ${escapeHtml(labels || "sin preferencias")}</div>`;
+        }).join("");
+        const variantSelect = group.options.length > 1
+          ? `<select data-vf-variant="${escapeHtml(group.key)}" style="width:100%; font-size:0.73rem; margin:6px 0;">
+              ${group.options.map((o, i) => `<option value="${escapeHtml(o.id)}" ${o.id === chosen.id ? "selected" : ""}>Variante ${i + 1} · ${escapeHtml(getVfVariantLabel(o, matchEntry.workerId))}</option>`).join("")}
+            </select>`
+          : "";
+        const trLines = chosen.transfers.map(tr => {
+          const fn = FORTNIGHT_MAP.get(tr.fortnightId);
+          const fulfills = getEntryDesiredList(entryByWidLookup(tr.toWorkerId)).includes(tr.fortnightId);
+          return `<li style="margin:2px 0;"><strong>${escapeHtml(getWorkerShortNameById(tr.fromWorkerId))}</strong> cede <strong>${escapeHtml(fn ? fn.code : tr.fortnightId)}</strong> a <strong>${escapeHtml(getWorkerShortNameById(tr.toWorkerId))}</strong>${fulfills ? ` <span class="vf-pill vf-pill-gained">★</span>` : ""}</li>`;
+        }).join("");
+
+        return `<div class="vf-match-card${isPreview ? " previewing" : ""}">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:5px;">
+            <strong style="font-size:0.84rem;">🤝 ${partnerNames}</strong>
+            <span class="badge ${chosen.kind === "pair" ? "s-SWAP-OK" : "s-SWAP"}">${chosen.kind === "pair" ? "1 ↔ 1" : "1 ↔ 2"}</span>
           </div>
+          ${partnerPrefs}
+          ${variantSelect}
+          <ul style="padding-left:16px; font-size:0.76rem; margin:6px 0;">${trLines}</ul>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="${isAct ? "success" : "primary"}" data-vf-apply-opt="${escapeHtml(opt.id)}" style="padding:4px 10px; font-size:0.75rem;">
-              ${isAct ? "✓ Aplicada" : "Aplicar opción"}
-            </button>
-            <button type="button" data-vf-consolidate="${escapeHtml(opt.id)}" style="padding:4px 10px; font-size:0.75rem;" title="Aplica el cambio de forma definitiva y bloquea 🔒 las quincenas obtenidas">🔒 Consolidar</button>
+            <button type="button" class="${isPreview ? "success" : "primary"}" data-vf-preview="${escapeHtml(chosen.id)}" style="padding:4px 10px; font-size:0.74rem;">${isPreview ? "✓ Vista previa activa" : "👁️ Vista previa"}</button>
+            <button type="button" data-vf-consolidate="${escapeHtml(chosen.id)}" style="padding:4px 10px; font-size:0.74rem;" title="Consolida el cambio, lo bloquea 🔒 y lo traslada al calendario individual y general">🔒 Consolidar cambio</button>
           </div>
-        </div>
-        <ul style="padding-left:18px; font-size:0.78rem;">${trLines}</ul>
-      </div>`;
-    }).join("")}</div>`;
+        </div>`;
+      }).join("")}</div>`;
+    } else if (participants.length >= 2) {
+      optsHtml += `<p style="font-size:0.8rem; color:var(--muted);">No hay cambios viables para esta enfermera con las asignaciones actuales.</p>`;
+    }
+    optsPanel.innerHTML = optsHtml;
 
-    optsPanel.querySelectorAll("button[data-vf-apply-opt]").forEach(btn => {
+    optsPanel.querySelectorAll("button[data-vf-preview]").forEach(btn => {
       btn.addEventListener("click", () => {
-        vfActiveOptionId = btn.dataset.vfApplyOpt;
-        vfCalendarMode = "selected";
+        const id = btn.dataset.vfPreview;
+        const turningOn = !(vfCalendarMode === "selected" && vfActiveOptionId === id);
+        vfActiveOptionId = turningOn ? id : null;
+        vfCalendarMode = turningOn ? "selected" : "original";
         renderVacationFortnightsView();
       });
     });
@@ -3754,6 +3912,15 @@ function renderVacationFortnightsView() {
       btn.addEventListener("click", () => {
         const opt = options.find(o => o.id === btn.dataset.vfConsolidate);
         if (opt) consolidateVfOption(opt);
+      });
+    });
+
+    optsPanel.querySelectorAll("select[data-vf-variant]").forEach(sel => {
+      sel.addEventListener("change", () => {
+        vfVariantChoice.set(sel.dataset.vfVariant, sel.value);
+        vfActiveOptionId = null;
+        vfCalendarMode = "original";
+        renderVacationFortnightsView();
       });
     });
   }
@@ -3912,13 +4079,13 @@ function loadVfFourNurseExample() {
     });
   }
 
-  const btnMonth = document.getElementById("btnVfSetFullMonth");
-  if (btnMonth) {
-    btnMonth.addEventListener("click", () => {
-      const mVal = document.getElementById("vfQuickMonthSelect").value;
-      if (mVal === "") return;
-      getMonthFortnightIds(mVal).forEach(id => vfDraftQuincenas.add(id));
-      populateVfControls();
+  const selMatch = document.getElementById("vfMatchNurseSelect");
+  if (selMatch) {
+    selMatch.addEventListener("change", () => {
+      vfSelectedMatchWorkerId = parseInt(selMatch.value, 10) || null;
+      vfActiveOptionId = null;
+      vfCalendarMode = "original";
+      renderVacationFortnightsView();
     });
   }
 
@@ -4007,66 +4174,10 @@ function loadVfFourNurseExample() {
         ? options.find(o => o.id === vfActiveOptionId) || null
         : null;
       const finalMap = activeOption ? applyVfTransfersToMap(baseMap, activeOption.transfers) : baseMap;
-
-      // Regla 6: total VAC ≤ 31 días/año (aviso a los 30) y VAC nunca solapa LD
-      const planned = new Map();
-      vacationFortnights.forEach(ent => {
-        const w = workers.find(item => Number(item.id) === Number(ent.workerId));
-        if (!w) return;
-        const days = new Set();
-        const ldDays = new Set();
-        YEAR_DAYS.forEach(d => {
-          const mk = getMark(w, d.iso);
-          if (mk === "VAC") days.add(d.iso);
-          if (mk === "LD") ldDays.add(d.iso);
-        });
-        FORTNIGHTS_2027.forEach(fn => {
-          if ((finalMap[fn.id] || []).includes(w.id)) fn.days.forEach(d => days.add(d.iso));
-        });
-        planned.set(w.id, { worker: w, days, ldDays });
-      });
-
-      const overLimit = [];
-      planned.forEach(({ days }, wid) => {
-        if (days.size > VAC_ANNUAL_LIMIT) overLimit.push(`${getWorkerShortNameById(wid)} (${days.size} d)`);
-      });
-      if (overLimit.length) {
-        showVfFeedback(`No se aplica: se superan los ${VAC_ANNUAL_LIMIT} días de VAC en 2027 → ${overLimit.join(", ")}.`, true);
-        return;
-      }
-
-      let totalDaysMarked = 0;
-      let ldSkipped = 0;
-      const vacWarnings = [];
-      planned.forEach(({ worker, days, ldDays }, wid) => {
-        days.forEach(iso => {
-          if (ldDays.has(iso)) { ldSkipped++; return; }
-          if (getMark(worker, iso) !== "VAC") {
-            setMark(worker, iso, "VAC");
-            totalDaysMarked++;
-          }
-        });
-        if (days.size >= VAC_ANNUAL_WARN) vacWarnings.push(`${getWorkerShortNameById(wid)}: ${days.size} d`);
-      });
-
-      setDirty(true);
-      refreshAll();
-      let vacMsg = `Aplicadas quincenas a marcas VAC (${totalDaysMarked} días nuevos`;
-      if (ldSkipped) vacMsg += ` · ${ldSkipped} días no marcados por coincidir con LD`;
-      vacMsg += ").";
-      if (vacWarnings.length) vacMsg += ` ⚠️ Aviso límite ${VAC_ANNUAL_LIMIT} d: ${vacWarnings.join(", ")}.`;
-      showVfFeedback(vacMsg, vacWarnings.length > 0);
+      const res = applyVfAssignmentsToVacMarks(finalMap);
+      showVfFeedback(res.message, !res.ok || res.warn);
     });
   }
-
-  document.querySelectorAll("button[data-vf-opt-filter]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      vfOptionFilter = btn.dataset.vfOptFilter;
-      document.querySelectorAll("button[data-vf-opt-filter]").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderVacationFortnightsView();
-    });
-  });
 
   const btnModeOrig = document.getElementById("btnVfModeOriginal");
   if (btnModeOrig) {
